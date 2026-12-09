@@ -1050,3 +1050,13 @@ html[lang="en"] .brand-name { font-size: min(.95rem, 4.05vw); letter-spacing: -.
 @media (max-width: 339px) {
   html[lang="en"] .brand-mark { display: none; }
 }
+
+/* outline buttons need a visible edge on the dark background */
+[data-theme="dark"] .btn-outline {
+  border-color: rgba(244, 239, 230, .34);
+}
+
+[data-theme="dark"] .btn-outline:hover {
+  border-color: rgba(244, 239, 230, .72);
+  background: rgba(244, 239, 230, .06);
+}
