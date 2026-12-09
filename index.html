@@ -17,13 +17,17 @@
     var sys = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
     var t = saved || (sys ? 'dark' : 'light');
     document.documentElement.setAttribute('data-theme', t);
+    if (localStorage.getItem('lang') === 'en') {
+      document.documentElement.setAttribute('lang', 'en');
+      document.documentElement.setAttribute('dir', 'ltr');
+    }
   } catch (e) {
     document.documentElement.setAttribute('data-theme', 'light');
   }
 })();
 </script>
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="styles.css?v=2">
+<link rel="stylesheet" href="styles.css?v=3">
 </head>
 <body>
 
@@ -43,6 +47,7 @@
       <a href="#course">الكورس</a>
     </nav>
     <div class="topbar-actions">
+      <button class="lang-toggle" type="button" id="langToggle" aria-label="Switch to English" title="Switch to English">EN</button>
       <button class="theme-toggle" type="button" id="themeToggle" aria-label="تبديل الوضع الليلي" aria-pressed="false">
         <svg class="ico ico-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg>
         <svg class="ico ico-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.4 5.4l1.6 1.6M17 17l1.6 1.6M18.6 5.4L17 7M7 17l-1.6 1.6"/></svg>
@@ -439,6 +444,249 @@
   window.addEventListener('resize', function () { measure(); onScroll(); }, { passive: true });
   window.addEventListener('load', measure);
   frame();
+})();
+</script>
+<script>
+/* Arabic (default) <-> English language switch.
+   Arabic is the source of truth in the markup; this file maps every Arabic
+   string to its English version and swaps them in place. */
+(function () {
+  'use strict';
+
+  var DICT = {
+    /* head / meta */
+    'محمد عادل عبدة | معلم دراسات اجتماعية': 'Mohamed Adel Abdou | Social Studies Teacher',
+    'محمد عادل عبدة، معلم دراسات اجتماعية. بكالوريوس آداب تاريخ ودبلوم تربوي في التعليم الابتدائي. دروس تفاعلية تربط الدرس بالحياة الواقعية.': 'Mohamed Adel Abdou, social studies teacher. BA in Arts (History) and a teaching diploma in primary education. Interactive lessons that connect the classroom to real life.',
+    'أجعل التعلّم ذا معنى، جذاب، ومرتبط بالحياة الواقعية.': 'I make learning meaningful, engaging, and connected to real life.',
+
+    /* header */
+    'م': 'M',
+    'محمد عادل عبدة': 'Mohamed Adel Abdou',
+    'روابط الصفحة': 'Page links',
+    'تبديل الوضع الليلي': 'Toggle dark mode',
+    'نبذة': 'About',
+    'التعليم': 'Education',
+    'الخبرات': 'Experience',
+    'المهارات': 'Skills',
+    'الكورس': 'Course',
+    'واتساب': 'WhatsApp',
+
+    /* hero */
+    'معلم دراسات اجتماعية': 'Social Studies Teacher',
+    'محمد': 'Mohamed',
+    'عادل عبدة': 'Adel Abdou',
+    'معلم دراسات اجتماعية، خريج 2026 ليسانس آداب قسم تاريخ، ودبلوم تربوي في التعليم الابتدائي. متخصص في الدروس التفاعلية والربط بالحياة الواقعية.': 'Social studies teacher, 2026 graduate with a BA in Arts (History) and a teaching diploma in primary education. I specialise in interactive lessons that connect the classroom to real life.',
+    'كلمني على واتساب': 'Message me on WhatsApp',
+    'تحميل السيرة الذاتية': 'Download CV',
+    'تحميل السيرة الذاتية لمحمد عادل عبدة': "Download Mohamed Adel Abdou's CV",
+    'مصر': 'Egypt',
+    'بكالوريوس آداب، تاريخ': 'BA in Arts, History',
+    'اتصال': 'Call',
+    'إرسال إيميل': 'Send an email',
+    'لينكدإن': 'LinkedIn',
+    'فيسبوك': 'Facebook',
+    'إنستجرام': 'Instagram',
+
+    /* about */
+    'نبذة عني': 'About me',
+    'أنا محمد عادل عبدة، معلم دراسات اجتماعية شغوف. بحب أبسّط المفاهيم الصعبة وأحوّلها لأفكار سهلة، وأربط الدرس بحياة الطالب، عشان المعلومة تبقى ليها معنى مش مجرد حفظ.': "I'm Mohamed Adel Abdou, a social studies teacher who cares about the subject. I break difficult ideas down into simple ones and tie every lesson to students' own lives, so what they learn carries meaning instead of being something to memorise.",
+    'بشتغل على الدروس التفاعلية: سؤال يفتح الشهية للدرس، قصة تدخّل الطالب جوّها، بعدها مناقشة ونشاط وتقييم. وده اللي بيخلّي الحصة فيها مشاركة وتفكير، والطالب يحس إنه فاهم.': 'My lessons are built to be interactive: an opening question that draws students in, a story they take part in, then discussion, an activity and a short assessment. That is what gets students taking part and thinking, and what makes them feel they understand.',
+    'معلم': 'Teacher',
+    'معلم دراسات اجتماعية شغوف، خريج 2026 ليسانس آداب تاريخ، ودبلوم تربوي في التعليم الابتدائي.': 'A social studies teacher, 2026 graduate with a BA in Arts (History) and a teaching diploma in primary education.',
+    'تعليم': 'Teaching',
+    'متخصص في الدروس التفاعلية والربط بالحياة الواقعية، مع تبسيط المفاهيم المعقدة.': 'Focused on interactive lessons tied to real life, with complex ideas made simple.',
+    'هادف': 'Purposeful',
+    'أهدافي إن الطالب يفهم العالم حواليه، ويبني وعيه وفضوله وتفكيره النقدي.': 'My aim is for students to understand the world around them and to build their awareness, curiosity and critical thinking.',
+
+    /* education */
+    'التعليم والشهادات': 'Education & certificates',
+    'دراسة شاملة للتاريخ والحضارات القديمة والحديثة.': 'A broad study of history, ancient and modern civilisations.',
+    'دبلوم تربوي، التعليم الابتدائي': 'Teaching Diploma, Primary Education',
+    'دراسة متخصصة في أساليب التدريس للمرحلة الابتدائية.': 'Specialised study of teaching methods for the primary stage.',
+    'شهادة الذكاء الاصطناعي': 'Artificial Intelligence Certificate',
+    'شهادة معتمدة في تطبيقات الذكاء الاصطناعي في العملية التعليمية.': 'An accredited certificate in applying artificial intelligence in teaching.',
+    'شهادة التحول الرقمي': 'Digital Transformation Certificate',
+    'شهادة معتمدة في التحول الرقمي والتقنيات التعليمية الحديثة.': 'An accredited certificate in digital transformation and modern teaching technology.',
+    'مشروع التخرج': 'Graduation project',
+    'تأثير الذكاء الاصطناعي على الأمن الفكري': 'The Impact of Artificial Intelligence on Intellectual Security',
+    'بحث متعمق في دور التقنيات الحديثة وتأثيرها على الأمن الفكري.': 'An in-depth study of modern technology and its effect on intellectual security.',
+    'تحميل السيرة الذاتية (PDF)': 'Download CV (PDF)',
+    'تحميل السيرة الذاتية لمحمد عادل عبدة (PDF)': "Download Mohamed Adel Abdou's CV (PDF)",
+
+    /* experience */
+    'خبرات متنوعة في التدريس التفاعلي، وتبسيط المفاهيم، وزيادة تفاعل الطلاب.': 'Hands-on experience in interactive teaching, simplifying ideas and getting students to take part.',
+    'مدرس خصوصي': 'Private tutor',
+    'تدريس المراحل الابتدائية والإعدادية والثانوية، مع تبسيط المفاهيم المعقدة.': 'Teaching at primary, preparatory and secondary levels, with complex ideas made simple.',
+    'التدريس التفاعلي': 'Interactive teaching',
+    'أساليب تدريس تفاعلية تجعل التعلم ممتعًا ومرتبطًا بالحياة.': 'Interactive methods that make learning enjoyable and connected to real life.',
+    'تدريب ميداني': 'Field training',
+    'استخدام استراتيجيات سرد القصص والمناقشة لزيادة تفاعل الطلاب.': 'Using storytelling and discussion to get students more involved.',
+    'بيئة صفية إيجابية': 'A positive classroom',
+    'خلق بيئة صفية إيجابية تشجع على المشاركة والتفكير النقدي.': 'Building a positive classroom that encourages participation and critical thinking.',
+
+    /* skills */
+    'تفاعل الطلاب': 'Student engagement',
+    'تبسيط المفاهيم': 'Simplifying ideas',
+    'تحويل المفاهيم المعقدة إلى أفكار سهلة الفهم.': 'Turning complex ideas into something easy to grasp.',
+    'استخدام أساليب تفاعلية حديثة في التعليم': 'Modern interactive teaching methods',
+    'مهارات التواصل': 'Communication skills',
+    'القدرة على إيصال المعلومات بوضوح وفعالية.': 'Getting information across clearly and effectively.',
+    'دمج التكنولوجيا': 'Integrating technology',
+    'إدارة الفصل': 'Classroom management',
+    'خلق بيئة تعليمية إيجابية ومنظمة.': 'Creating a positive, well-run learning environment.',
+    '5 من 5': '5 out of 5',
+    '4 من 5': '4 out of 5',
+
+    /* method */
+    'مثال على أسلوب التدريس': 'A sample lesson',
+    'درس السياحة، بثلاث خطوات: التشويق، بعدها الشرح والقصة، وبعدها النشاط والتقييم.': 'The tourism lesson, in three steps: the hook, then the explanation and story, then the activity and assessment.',
+    'التشويق': 'The hook',
+    'سؤال افتتاحي: «لو صديق زارك من بلد تاني، هتاخده فين في مصر؟» سؤال يثير فضول الطلاب ويربط الدرس بحياتهم اليومية.': 'An opening question: "If a friend visited you from another country, where would you take them in Egypt?" A question that stirs curiosity and ties the lesson to students\' daily lives.',
+    'الشرح والقصة': 'Explanation and story',
+    'تعريف بسيط للسياحة وأهميتها لمصر، وقصة تفاعلية: طالب يرشد صديقه الأجنبي في جولة سياحية بمصر.': 'A simple definition of tourism and why it matters to Egypt, then an interactive story: a student guides a foreign friend on a tour of Egypt.',
+    'النشاط والتقييم': 'Activity and assessment',
+    'مناقشة جماعية حول أفضل الأماكن السياحية، وأسئلة قصيرة للتأكد من الفهم.': 'A group discussion about the best places to visit, then short questions to check understanding.',
+    'من نفس الدرس: أنواع السياحة': 'From the same lesson: types of tourism',
+    'السياحة الثقافية': 'Cultural tourism',
+    'استكشاف الأهرامات والمعابد الفرعونية والمتاحف، والتعرف على الحضارة المصرية العريقة.': "Exploring the pyramids, pharaonic temples and museums, and getting to know Egypt's ancient civilisation.",
+    'السياحة الدينية': 'Religious tourism',
+    'زيارة الأماكن المقدسة والمعابد التاريخية، مثل دير سانت كاترين والكنائس والمساجد الأثرية.': 'Visiting holy sites and historic places of worship, such as Saint Catherine\'s Monastery, historic churches and mosques.',
+
+    /* vision */
+    'رؤيتي': 'My vision',
+    '«أهدف إلى إلهام الطلاب لفهم العالم، وليس مجرد حفظه.»': '"I want to inspire students to understand the world, not just memorise it."',
+    'أؤمن بأن التعليم يجب أن يبني الوعي والفضول والتفكير النقدي، وأن التعلم الحقيقي يأتي من الفهم العميق والربط بالحياة الواقعية.': 'I believe education should build awareness, curiosity and critical thinking, and that real learning comes from deep understanding and a connection to real life.',
+
+    /* course */
+    'قريبًا': 'Coming soon',
+
+    /* contact */
+    'تواصل': 'Contact',
+    'للتواصل والحجز، اختار الطريقة اللي تريحك.': 'To get in touch or book a lesson, pick whatever is easiest for you.',
+    'إيميل': 'Email',
+    'البروفايل المهني': 'Professional profile',
+    'البروفايل': 'Profile',
+
+    /* footer */
+    'محمد عادل عبدة، معلم دراسات اجتماعية': 'Mohamed Adel Abdou, Social Studies Teacher'
+  };
+
+  var ATTRS = ['aria-label', 'title', 'alt', 'placeholder', 'content'];
+  var AR = /[\u0600-\u06FF]/;
+  var KEY = 'lang';
+  var textNodes = [];
+  var attrRefs = [];
+  var btn = null;
+
+  function norm(s) { return s.replace(/\s+/g, ' ').trim(); }
+
+  function collect() {
+    var walker = document.createTreeWalker(document.documentElement, NodeFilter.SHOW_TEXT, {
+      acceptNode: function (n) {
+        var p = n.parentNode && n.parentNode.nodeName;
+        if (p === 'SCRIPT' || p === 'STYLE' || p === 'NOSCRIPT') return NodeFilter.FILTER_REJECT;
+        return NodeFilter.FILTER_ACCEPT;
+      }
+    });
+    var n;
+    while ((n = walker.nextNode())) {
+      if (n.nodeValue && AR.test(n.nodeValue)) textNodes.push(n);
+    }
+    var els = document.querySelectorAll('*');
+    for (var i = 0; i < els.length; i++) {
+      for (var j = 0; j < ATTRS.length; j++) {
+        var v = els[i].getAttribute(ATTRS[j]);
+        if (v && AR.test(v)) attrRefs.push({ el: els[i], attr: ATTRS[j], ar: v });
+      }
+    }
+  }
+
+  function setText(lang) {
+    for (var i = 0; i < textNodes.length; i++) {
+      var n = textNodes[i];
+      if (n.ar === undefined) n.ar = n.nodeValue;
+      var raw = n.ar;
+      if (lang === 'en') {
+        var key = norm(raw);
+        var en = DICT[key];
+        if (en === undefined) continue;
+        var lead = raw.match(/^\s*/)[0];
+        var trail = raw.match(/\s*$/)[0];
+        n.nodeValue = lead + en + trail;
+      } else {
+        n.nodeValue = raw;
+      }
+    }
+  }
+
+  function setAttrs(lang) {
+    for (var i = 0; i < attrRefs.length; i++) {
+      var r = attrRefs[i];
+      if (lang === 'en') {
+        var en = DICT[norm(r.ar)];
+        r.el.setAttribute(r.attr, en === undefined ? r.ar : en);
+      } else {
+        r.el.setAttribute(r.attr, r.ar);
+      }
+    }
+  }
+
+  function paintButton(lang) {
+    if (!btn) return;
+    var label = lang === 'en' ? 'ع' : 'EN';
+    var hint = lang === 'en' ? 'التبديل إلى العربية' : 'Switch to English';
+    btn.textContent = label;
+    btn.setAttribute('aria-label', hint);
+    btn.setAttribute('title', hint);
+    btn.setAttribute('lang', lang === 'en' ? 'ar' : 'en');
+  }
+
+  function apply(lang) {
+    var root = document.documentElement;
+    var isEn = lang === 'en';
+    root.setAttribute('lang', isEn ? 'en' : 'ar');
+    root.setAttribute('dir', isEn ? 'ltr' : 'rtl');
+    setText(isEn ? 'en' : 'ar');
+    setAttrs(isEn ? 'en' : 'ar');
+    paintButton(isEn ? 'en' : 'ar');
+  }
+
+  function current() {
+    try { return localStorage.getItem(KEY) === 'en' ? 'en' : 'ar'; } catch (e) { return 'ar'; }
+  }
+
+  collect();
+  btn = document.getElementById('langToggle');
+  apply(current());
+
+  if (btn && btn.dataset.bound !== '1') {
+    btn.dataset.bound = '1';
+    btn.addEventListener('click', function () {
+      var next = current() === 'en' ? 'ar' : 'en';
+      try { localStorage.setItem(KEY, next); } catch (e) {}
+      apply(next);
+    });
+  }
+
+  /* test hook: every Arabic string still on the page after a switch */
+  window.__i18nMissing = function () {
+    var missing = [];
+    var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null);
+    var n;
+    while ((n = walker.nextNode())) {
+      var p = n.parentNode && n.parentNode.nodeName;
+      if (p === 'SCRIPT' || p === 'STYLE' || p === 'NOSCRIPT') continue;
+      if (n.nodeValue && AR.test(n.nodeValue)) missing.push(norm(n.nodeValue));
+    }
+    var els = document.querySelectorAll('body *');
+    for (var i = 0; i < els.length; i++) {
+      for (var j = 0; j < ATTRS.length; j++) {
+        var v = els[i].getAttribute(ATTRS[j]);
+        if (v && AR.test(v) && ATTRS[j] !== 'content') missing.push(ATTRS[j] + ': ' + v);
+      }
+    }
+    return missing;
+  };
 })();
 </script>
 </body>
