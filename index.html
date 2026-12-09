@@ -385,6 +385,7 @@
   var mq = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
   if (mq && mq.matches) return;
   if (!('IntersectionObserver' in window)) return;
+  var d = document.documentElement;
   d.classList.add('js-anim');
   // failsafe: if anything below breaks, content comes back within 1.5s
   window.setTimeout(function () {
