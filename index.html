@@ -23,7 +23,7 @@
 })();
 </script>
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="styles.css?v=2">
 </head>
 <body>
 
@@ -354,7 +354,8 @@
 <script>
 (function () {
   var btn = document.getElementById('themeToggle');
-  if (!btn) return;
+  if (!btn || btn.dataset.bound === '1') return;
+  btn.dataset.bound = '1';
   var meta = document.getElementById('themeColor');
   function paint(t) {
     btn.setAttribute('aria-pressed', t === 'dark' ? 'true' : 'false');
