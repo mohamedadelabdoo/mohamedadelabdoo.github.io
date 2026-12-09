@@ -991,3 +991,62 @@ html.js-anim .section-title { transition: opacity .5s ease .04s; }
   html.js-anim .section-title .bar { transform: none !important; transition: none !important; }
   .progress span { transition: none !important; }
 }
+
+
+/* =================================================================
+   language toggle (Arabic <-> English) + LTR mirroring
+   ================================================================= */
+.lang-toggle {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  flex: none;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--ink-soft);
+  font-family: inherit;
+  font-weight: 800;
+  font-size: .82rem;
+  line-height: 1;
+  letter-spacing: .01em;
+  cursor: pointer;
+  position: relative;
+  z-index: 1;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  transition: background-color .18s ease, color .18s ease, border-color .18s ease, transform .18s ease;
+}
+
+.lang-toggle:hover { color: var(--ink); border-color: var(--gold); }
+.lang-toggle:active { transform: scale(.94); }
+
+/* the Arabic letter shown while the page is in English needs a touch more size */
+html[lang="en"] .lang-toggle { font-size: 1.02rem; font-weight: 700; }
+
+@media (max-width: 359px) {
+  .lang-toggle { width: 40px; height: 40px; }
+}
+
+/* keep the decorative frame and the meters filling from the start side */
+html[dir="ltr"] .hero-photo::before { inset: 16px 16px -16px -16px; }
+html[dir="ltr"] .meter > span { transform-origin: left center; }
+html[dir="ltr"] .progress span { transform-origin: left center; }
+html[dir="ltr"].js-anim .section-title .bar { transform-origin: left center; }
+
+/* room for the third header button on narrow phones */
+@media (max-width: 399px) {
+  .topbar .wrap { padding-inline: 14px; }
+  .topbar-inner { gap: 8px; }
+  .brand { gap: 7px; }
+  .brand-mark { width: 32px; height: 32px; border-radius: 10px; font-size: 1.02rem; }
+}
+
+/* the English name is wider than the Arabic one: keep it on one line */
+html[lang="en"] .brand-name { font-size: min(.95rem, 4.05vw); letter-spacing: -.01em; }
+
+@media (max-width: 339px) {
+  html[lang="en"] .brand-mark { display: none; }
+}
