@@ -74,7 +74,7 @@
             <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-12.6 7.4L3 21l2.1-5.3A8.5 8.5 0 1 1 21 11.5z"/></svg>
             كلمني على واتساب
           </a>
-          <a class="btn btn-outline" href="assets/cv.pdf" target="_blank" rel="noopener" aria-label="تحميل السيرة الذاتية لمحمد عادل عبدة">
+          <a class="btn btn-outline" href="assets/cv-short-ar.pdf" data-cv download="Mohamed-Adel-Abdo-CV-AR.pdf" target="_blank" rel="noopener" aria-label="تحميل السيرة الذاتية لمحمد عادل عبدة">
             <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 3h7l4.5 4.5V21h-11.5z"/><path d="M13.5 3v4.5H18"/><path d="M9.5 13h5"/><path d="M9.5 16.5h3.5"/></svg>
             تحميل السيرة الذاتية
           </a>
@@ -167,7 +167,7 @@
       </article>
 
       <p class="cv-download">
-        <a class="cv-link" href="assets/cv.pdf" target="_blank" rel="noopener" aria-label="تحميل السيرة الذاتية لمحمد عادل عبدة (PDF)">
+        <a class="cv-link" href="assets/cv-short-ar.pdf" data-cv download="Mohamed-Adel-Abdo-CV-AR.pdf" target="_blank" rel="noopener" aria-label="تحميل السيرة الذاتية لمحمد عادل عبدة (PDF)">
           <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 3h7l4.5 4.5V21h-11.5z"/><path d="M13.5 3v4.5H18"/><path d="M9.5 13h5"/><path d="M9.5 16.5h3.5"/></svg>
           تحميل السيرة الذاتية (PDF)
         </a>
@@ -649,6 +649,11 @@
     setText(isEn ? 'en' : 'ar');
     setAttrs(isEn ? 'en' : 'ar');
     paintButton(isEn ? 'en' : 'ar');
+    var cvs = document.querySelectorAll('a[data-cv]');
+    for (var k = 0; k < cvs.length; k++) {
+      cvs[k].setAttribute('href', isEn ? 'assets/cv-short-en.pdf' : 'assets/cv-short-ar.pdf');
+      cvs[k].setAttribute('download', isEn ? 'Mohamed-Adel-Abdo-CV-EN.pdf' : 'Mohamed-Adel-Abdo-CV-AR.pdf');
+    }
   }
 
   function current() {
